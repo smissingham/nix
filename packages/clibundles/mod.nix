@@ -33,6 +33,7 @@
           # Core utilities
           coreutils
           git
+          openssh
           curl
           gnutar
           gzip

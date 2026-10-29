@@ -1,14 +1,16 @@
 { inputs, ... }:
+let
+  pname = "sm-opencode";
+in
 {
   perSystem =
     { pkgs, ... }:
     {
       packages.sm-opencode = inputs.wrapper-modules.wrappers.sops.wrap {
         inherit pkgs;
-        binName = "sm-opencode";
+        binName = pname;
         aliases = [ "opencode" ];
         age.yubikey = true;
-        age.keyFile = toString ../../secrets/keys.txt;
         secrets.file = ../../secrets/llm-personal.env;
         secrets.env.export.keys = [
           "Z_AI_API_KEY"
@@ -29,19 +31,14 @@
             ];
           }
         ];
-        package = inputs.wrapper-modules.wrappers.opencode.wrap {
+        package = inputs.wrapper-modules.lib.wrapPackage {
           inherit pkgs;
           package =
             inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.opencode;
-          aliases = [ "sm-opencode" ];
-          env.OPENCODE_CONFIG_DIR = pkgs.runCommand "opencode-config" { } ''
-            cp -r ${./.} "$out"
-            chmod u+w "$out"
-            ln -s ${../../dotfiles/.agents/commands} "$out/commands"
-            ln -s ${../../dotfiles/.agents/AGENTS.md} "$out/AGENTS.md"
-          '';
-          settings.skills.paths = [ "${../../dotfiles/.agents/skills}" ];
-          tui-settings = ./tui.json |> builtins.readFile |> builtins.fromJSON;
+          aliases = [ pname ];
+          runShell = [
+            ''export OPENCODE_CONFIG_DIR="''${XDG_CONFIG_HOME:-$HOME/.config}/opencode"''
+          ];
         };
       };
     };

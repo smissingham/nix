@@ -1,11 +1,12 @@
-import type { Plugin } from "@opencode-ai/plugin"
+import { Model, Plugin, Provider } from "@opencode/plugin"
 
-export default (async () => ({
-  async config(config) {
-    const provider = config.provider?.["huggingface-endpoint"]
+export default Plugin.define({
+  id: "sm.model-discovery",
+  async setup(ctx) {
+    const providerID = Provider.ID.make("huggingface-endpoint")
     const baseURL = process.env.HF_IE_URL
     const apiKey = process.env.HF_IE_INFERENCE
-    if (!provider || !baseURL || !apiKey) return
+    if (!baseURL || !apiKey) return
     try {
       const response = await fetch(`${baseURL.replace(/\/$/, "")}/models`, {
         headers: { Authorization: `Bearer ${apiKey}` },
@@ -28,15 +29,17 @@ export default (async () => ({
         const output = "max_output_tokens" in model && typeof model.max_output_tokens === "number" && Number.isFinite(model.max_output_tokens) && model.max_output_tokens > 0
           ? model.max_output_tokens : 4096
         return [[model.id, {
-          name: model.id,
+          ...Model.Info.default(providerID, Model.ID.make(model.id)),
           limit: { context, output: Math.min(4096, output, Math.floor(context / 4)) },
-          ...provider.models?.[model.id],
         }]]
       }))
       if (!Object.keys(models).length) throw new Error("No chat models returned")
-      provider.models = models
+      // V2 applies explicit model configuration after these discovered source definitions.
+      await ctx.provider.transform((editor) => {
+        editor.models.set(providerID, Object.values(models))
+      })
     } catch (error) {
       console.warn("huggingface-endpoint model discovery failed; retaining configured models:", error instanceof Error ? error.message : "Unknown error")
     }
   },
-})) satisfies Plugin
+})

@@ -31,8 +31,6 @@
             "homebrew/cask"
             "homebrew/bundle"
           ];
-
-          onActivation.cleanup = "zap";
         };
 
         system.activationScripts.extraActivation.text = lib.mkAfter ''

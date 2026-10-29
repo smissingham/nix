@@ -1,1 +1,3 @@
 dotfiles/.config/nushell/history.txt
+dotfiles/.config/opencode/service*.json
+dotfiles/.config/pfx-opencode/opencode/service*.json

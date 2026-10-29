@@ -32,9 +32,8 @@ flake@{ ... }:
           pkgs.inkscape
           pkgs.obsidian
         ]
-        ++ optionals (pkgsunstable ? handy) [ pkgsunstable.handy ];
-
-        linuxProductivity = [
+        ++ optionals (pkgsunstable ? handy) [ pkgsunstable.handy ]
+        ++ optionals (pkgs.stdenv.isLinux) [
           pkgs.gimp
           pkgs.onlyoffice-desktopeditors
         ];
@@ -69,9 +68,6 @@ flake@{ ... }:
             ++ optionals cfg.development.enable packages.development
             ++ optionals cfg.productivity.enable packages.productivity
             ++ optionals cfg.photography.enable packages.photography
-            ++ optionals (
-              cfg.productivity.enable && pkgs.stdenv.isLinux
-            ) packages.linuxProductivity
             ++ optionals cfg.entertainment.enable packages.entertainment
             ++ optionals cfg.comms.enable packages.comms;
         }
@@ -90,13 +86,18 @@ flake@{ ... }:
           "microsoft-excel"
           "microsoft-powerpoint"
           "microsoft-word"
+          "onedrive"
           "gimp"
+          "loom"
+          "claude"
         ];
 
         entertainment = [
           "stremio"
           "vlc"
           "obs"
+          "handbrake-app"
+          #"kdenlive"
         ];
       };
     in

@@ -11,10 +11,11 @@ in
   modules.darwin.aerospace =
     {
       config,
-      pkgs,
+      pkgsunstable,
       ...
     }:
     let
+      pkgs = pkgsunstable;
       cfg = config.aerospace;
       aerospaceConfig = pkgs.writeText "aerospace.toml" (
         builtins.readFile ./aerospace.toml
