@@ -1,6 +1,12 @@
 [user]
   name = Sean Missingham
   email = sean@missingham.com
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
+[url "https://github.com/"]
+  insteadOf = git@github.com:
+  insteadOf = ssh://git@github.com/
 [lfs "customtransfer.xet"]
 	path = git-xet
 	args = transfer
