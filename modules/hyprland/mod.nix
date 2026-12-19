@@ -66,8 +66,9 @@ in
         programs.hyprland = {
           enable = true;
           withUWSM = true;
+          portalPackage = pkgsunstable.xdg-desktop-portal-hyprland;
           package = inputs.wrapper-modules.wrappers.hyprland.wrap {
-            inherit pkgs;
+            pkgs = pkgsunstable;
             launchShortcut = "de";
             nvidia = cfg.nvidia;
             nixGL.autoDetect = false;
@@ -75,9 +76,7 @@ in
             runtimePkgs = [
               pkgs.bluetui
               pkgs.btop
-              pkgs.cliphist
-              pkgsunstable.handy
-              pkgs.hyprlock
+              pkgsunstable.hyprlock
               pkgs.playerctl
               pkgs.sesh
               pkgs.wiremix

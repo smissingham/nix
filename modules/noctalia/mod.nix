@@ -1,73 +1,14 @@
-{ inputs, lib, ... }:
-let
-  noctalia = inputs.wrapper-modules.wrappers.noctalia-shell;
-in
+{ lib, ... }:
 {
   modules.nixos.noctalia =
     {
       config,
       pkgs,
+      pkgsunstable,
       ...
     }:
     let
       cfg = config.noctalia;
-      package = noctalia.wrap {
-        pkgs = import inputs.nixpkgs-noctalia {
-          inherit (pkgs.stdenv.hostPlatform) system;
-        };
-        settings = {
-          colorSchemes = {
-            darkMode = true;
-            predefinedScheme = "Tokyo-Night";
-            useWallpaperColors = false;
-          };
-
-          appLauncher = {
-            enableClipboardHistory = true;
-            autoPasteClipboard = false;
-            enableClipPreview = true;
-            clipboardWatchTextCommand = "wl-paste --type text --watch cliphist store";
-            clipboardWatchImageCommand = "wl-paste --type image --watch cliphist store";
-          };
-
-          general = {
-            clockStyle = "custom";
-            clockFormat = "ddd MMM d h:mm AP";
-          };
-
-          bar = {
-            position = "top";
-            displayMode = "always_visible";
-            widgets = {
-              left = [
-                { id = "ActiveWindow"; }
-              ];
-              center = [
-                { id = "Workspace"; }
-              ];
-              right = [
-                {
-                  id = "SystemMonitor";
-                  compactMode = false;
-                  showCpuUsage = true;
-                  showCpuTemp = true;
-                  showMemoryUsage = true;
-                  showMemoryAsPercent = true;
-                  showDiskUsage = true;
-                  showDiskUsageAsPercent = true;
-                }
-                { id = "NotificationHistory"; }
-                {
-                  id = "Tray";
-                  drawerEnabled = true;
-                }
-                { id = "ControlCenter"; }
-                { id = "Clock"; }
-              ];
-            };
-          };
-        };
-      };
     in
     {
       options.noctalia = {
@@ -123,7 +64,7 @@ in
       config = lib.mkIf cfg.enable {
         environment = {
           systemPackages = [
-            package
+            pkgsunstable.noctalia
             cfg.cursor.package
             cfg.gtk.themePackage
             pkgs.glib
@@ -139,6 +80,8 @@ in
           };
 
           etc = {
+            "xdg/noctalia/config.toml".source = ./config.toml;
+
             "xdg/gtk-3.0/settings.ini".text = ''
               [Settings]
               gtk-application-prefer-dark-theme=1

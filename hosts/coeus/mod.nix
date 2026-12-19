@@ -48,7 +48,7 @@ in
         ssh.enable = true;
         steam.enable = true;
         sunshine.enable = true;
-        syncthing.enable = true;
+        syncthing.enable = false;
         tailscale.enable = true;
 
         #---------- FEATURES ----------#
@@ -82,7 +82,7 @@ in
         };
 
         #---------- HOST IDENTITY ----------#
-        time.timeZone = "America/Chicago";
+        time.timeZone = "Australia/Brisbane";
 
         users.users.${config.user.username} = {
           isNormalUser = true;

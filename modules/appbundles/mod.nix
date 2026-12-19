@@ -30,15 +30,12 @@ flake@{ ... }:
           #pkgsunstable.filen-desktop
           pkgsunstable.proton-drive-cli
           pkgsunstable.brave-origin
-          pkgsunstable.chatgpt
           pkgs.plaud
           pkgs.inkscape
           pkgs.obsidian
         ]
-        ++ optionals (pkgs.stdenv.isLinux && pkgsunstable ? handy) [
-          pkgsunstable.handy
-        ]
         ++ optionals (pkgs.stdenv.isLinux) [
+          flake.inputs.hex.packages.${pkgs.stdenv.hostPlatform.system}.default
           pkgs.gimp
           pkgs.onlyoffice-desktopeditors
         ];

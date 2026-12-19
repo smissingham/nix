@@ -1,0 +1,33 @@
+[shell]
+clipboard_enabled = true
+clipboard_auto_paste = "off"
+
+[wallpaper]
+enabled = false
+
+[theme]
+mode = "dark"
+source = "builtin"
+builtin = "Tokyo-Night"
+
+[bar.main]
+position = "top"
+margin_ends = 0
+margin_edge = 0
+start = ["active_window"]
+center = ["workspaces"]
+end = ["cpu", "temp", "ram", "disk", "notifications", "tray", "control-center", "clock"]
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.disk]
+type = "sysmon"
+stat = "disk_used_pct"
+
+[widget.tray]
+drawer = true
+
+[widget.clock]
+format = "{:%a %b %-d %-I:%M %p}"
