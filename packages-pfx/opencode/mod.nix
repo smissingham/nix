@@ -4,7 +4,7 @@ let
 in
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, system, ... }:
     {
       packages."${pname}" = inputs.wrapper-modules.wrappers.sops.wrap {
         inherit pkgs;
@@ -33,8 +33,7 @@ in
         ];
         package = inputs.wrapper-modules.lib.wrapPackage {
           inherit pkgs;
-          package =
-            inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.opencode;
+          package = inputs.opencode.packages.${system}.opencode;
           binName = pname;
           runShell = [
             ''export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}/${pname}"''

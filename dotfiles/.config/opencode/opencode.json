@@ -27,6 +27,11 @@
           "Authorization": "Bearer {env:Z_AI_API_KEY}"
         }
       },
+      "plaud": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.plaud.ai/mcp"
+      },
       "zread": {
         "disabled": true,
         "type": "remote",

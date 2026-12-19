@@ -1,19 +1,19 @@
-{ inputs, ... }:
 let
   pname = "sm-herdr";
 in
 {
   perSystem =
-    { config, pkgs, ... }:
-    let
-      herdr =
-        inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.herdr;
-    in
+    {
+      config,
+      pkgs,
+      pkgsunstable,
+      ...
+    }:
     {
       packages.${pname} = pkgs.writeShellApplication {
         name = pname;
         runtimeInputs = [
-          herdr
+          pkgsunstable.herdr
           config.packages.sm-zsh
         ];
         text = ''

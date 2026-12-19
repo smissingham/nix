@@ -26,6 +26,23 @@
       "atlassian": {
         "type": "remote",
         "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      "plaud": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.plaud.ai/mcp"
+      },
+      "playwright": {
+        "disabled": true,
+        "type": "local",
+        "command": [
+          "nix",
+          "run",
+          "nixpkgs#playwright-mcp",
+          "--",
+          "--browser",
+          "chromium"
+        ]
       }
     }
   },

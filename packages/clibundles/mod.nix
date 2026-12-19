@@ -1,11 +1,11 @@
 # Shared raw package bundles.
 # Keep these free of wrapped app packages to avoid cycles.
-{ inputs, ... }:
 {
   perSystem =
     {
       config,
       pkgs,
+      pkgsunstable,
       ...
     }:
     let
@@ -19,7 +19,7 @@
         };
       };
 
-      pkgsUnstableFree = import inputs.nixpkgs-unstable {
+      pkgsUnstableFree = import pkgsunstable.path {
         inherit (pkgs.stdenv.hostPlatform) system;
         config = {
           allowUnfree = false;
@@ -146,8 +146,10 @@
           config.packages.sm-neovim
           config.packages.sm-herdr
           config.packages.sm-opencode
+          config.packages.sm-pi
           config.packages.pfx-opencode
           config.packages.pfx-claude
+          pkgsUnstableFree.codex
           config.packages.sm-tmux
           config.packages.sm-television
           config.packages.sm-yazi

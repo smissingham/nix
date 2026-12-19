@@ -7,13 +7,14 @@ in
     {
       config,
       pkgs,
-      pkgsunstable,
       ...
     }:
     let
       cfg = config.noctalia;
       package = noctalia.wrap {
-        pkgs = pkgsunstable;
+        pkgs = import inputs.nixpkgs-noctalia {
+          inherit (pkgs.stdenv.hostPlatform) system;
+        };
         settings = {
           colorSchemes = {
             darkMode = true;

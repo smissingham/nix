@@ -11,6 +11,8 @@ rec {
     # ---------- Nix Base ---------- #
     nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Noctalia v4 is no longer available on unstable.
+    nixpkgs-noctalia.url = "github:nixos/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
 
     # ---------- Core Flake Organisation ---------- #
     flake-parts.url = "github:hercules-ci/flake-parts";
@@ -18,6 +20,8 @@ rec {
     wrapper-modules.url = "github:smissingham/nix-wrapper-modules";
 
     # ---------- Custom Package Sources ---------- #
+    # Newer releases have stale Bun dependency hashes.
+    opencode.url = "github:anomalyco/opencode/b0cda2010be9ee03ef2604a97f464d50b6246c8a";
     mypkgs.url = "github:smissingham/nixpkgs/develop";
     microvm-nix.url = "github:microvm-nix/microvm.nix";
     microvm-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -68,15 +72,19 @@ rec {
           };
         };
 
+        unstableBySystem = lib.genAttrs config.systems (
+          system:
+          import inputs.nixpkgs-unstable {
+            inherit system;
+            config.allowUnfree = true;
+          }
+        );
+
         # Build one host record from config.hosts.<name>.
         # Each host owns its platform and module; root injects shared flake policy.
         mkHostSystem =
           host:
           let
-            pkgsunstable = import inputs.nixpkgs-unstable {
-              inherit (host) system;
-              config.allowUnfree = true;
-            };
             builder =
               if isDarwin host.system then
                 inputs.nix-darwin.lib.darwinSystem
@@ -87,7 +95,7 @@ rec {
             # Host modules receive wrapper-modules with local wrapper overlay applied.
             specialArgs = {
               inputs = wrappedInputs;
-              inherit pkgsunstable;
+              pkgsunstable = unstableBySystem.${host.system};
               inherit nixExperimentalFeatures;
             };
             modules = [
@@ -142,10 +150,11 @@ rec {
           ];
 
           perSystem =
-            { config, ... }:
+            { config, system, ... }:
             {
               overlayAttrs = config.packages;
               _module.args.localWrappers = localWrappers;
+              _module.args.pkgsunstable = unstableBySystem.${system};
             };
         };
       }

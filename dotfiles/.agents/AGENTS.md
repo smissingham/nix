@@ -1,9 +1,15 @@
-# Global OpenCode Agent Instructions
+# Global Agent Instructions
 
 ## General Guidelines
 
 - Avoid verbosity. Responses always concise, terse, purpose clear.
 - NEVER edit/commit/push git unless explicit ask. Git read-only by default.
+- Keep changes limited to the requested deliverable.
+  - Only create or edit README files or other documentation when explicitly requested.
+  - Only add test scripts, test files, or test infrastructure when explicitly requested.
+  - Do not allow documentation files checked in or committed to the repo.
+  - Otherwise validate with existing checks or temporary ad-hoc commands; leave no test artifacts in the repo.
+  - These scope rules apply even when a skill recommends documentation or new tests; ask before expanding scope.
 
 ## Hygiene
 

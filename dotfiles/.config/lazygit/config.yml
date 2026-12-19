@@ -2,6 +2,13 @@ git:
   pagers:
     - pager: delta --detect-dark-light=always --paging=never
 
+keybinding:
+  universal:
+    prevItem: <disabled>
+    nextItem: <disabled>
+    scrollUpMain-alt2: <up>
+    scrollDownMain-alt2: <down>
+
 autoDetectExternalChanges: true
 autoRefresh: true
 autoFetch: true

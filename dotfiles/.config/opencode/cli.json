@@ -9,5 +9,10 @@
   },
   "diffs": {
     "view": "unified"
+  },
+  "keybinds": {
+    "command.palette.show": "ctrl+p",
+    "session.tab.next": "tab",
+    "session.tab.previous": "shift+tab"
   }
 }

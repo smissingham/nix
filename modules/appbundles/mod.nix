@@ -27,12 +27,17 @@ flake@{ ... }:
         ];
 
         productivity = [
-          pkgsunstable.filen-desktop
+          #pkgsunstable.filen-desktop
+          pkgsunstable.proton-drive-cli
           pkgsunstable.brave-origin
+          pkgsunstable.chatgpt
+          pkgs.plaud
           pkgs.inkscape
           pkgs.obsidian
         ]
-        ++ optionals (pkgsunstable ? handy) [ pkgsunstable.handy ]
+        ++ optionals (pkgs.stdenv.isLinux && pkgsunstable ? handy) [
+          pkgsunstable.handy
+        ]
         ++ optionals (pkgs.stdenv.isLinux) [
           pkgs.gimp
           pkgs.onlyoffice-desktopeditors
@@ -81,6 +86,7 @@ flake@{ ... }:
 
       casks = {
         productivity = [
+          "proton-drive"
           "raycast"
           "microsoft-teams"
           "microsoft-excel"
@@ -90,6 +96,7 @@ flake@{ ... }:
           "gimp"
           "loom"
           "claude"
+          "plaud"
         ];
 
         entertainment = [

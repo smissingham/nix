@@ -4,16 +4,10 @@ let
 in
 {
   perSystem =
-    { system, ... }:
-    let
-      pkgs = import inputs.nixpkgs-unstable {
-        inherit system;
-        config.allowUnfree = true;
-      };
-    in
+    { pkgsunstable, ... }:
     {
       packages."${pname}" = inputs.wrapper-modules.wrappers.claude-code.wrap {
-        inherit pkgs;
+        pkgs = pkgsunstable;
         binName = pname;
         unsetVar = [ "DEV" ];
         runShell = [

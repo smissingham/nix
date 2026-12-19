@@ -8,5 +8,7 @@ def main [] {
     exit 1
   }
 
-  ^stow -t $env.HOME -d $dotfiles -R .
+  # Keep Codex's writable home separate from the checkout.
+  mkdir ($env.HOME | path join .codex)
+  ^stow --ignore='^\.codex/config\.toml$' -t $env.HOME -d $dotfiles -R .
 }

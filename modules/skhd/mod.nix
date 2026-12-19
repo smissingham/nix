@@ -35,7 +35,11 @@
             EnvironmentVariables = {
               BROWSER = apps.browser;
               PATH = "${pkgs.skhd}/bin:/run/current-system/sw/bin:/bin:/usr/bin:/sbin:/usr/sbin";
-              TERMINAL = apps.terminal;
+              TERMINAL =
+                if (config.alacritty.enable or false) && apps.terminal == "sm-alacritty" then
+                  "sm-alacritty-app"
+                else
+                  apps.terminal;
             };
             ProgramArguments = [
               "${pkgs.skhd}/bin/skhd"

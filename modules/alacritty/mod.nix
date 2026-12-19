@@ -66,7 +66,17 @@ in
       options.alacritty.enable = lib.mkEnableOption "Alacritty terminal setup";
 
       config = lib.mkIf config.alacritty.enable {
-        environment.systemPackages = [ package ];
+        environment.systemPackages = [
+          package
+        ]
+        ++ lib.optionals pkgs.stdenv.isDarwin [
+          (pkgs.writeShellScriptBin "${pname}-app" ''
+            # Launch the original bundle so AeroSpace can see its windows.
+            exec /usr/bin/open -na "${pkgs.alacritty}/Applications/Alacritty.app" \
+              --env "PATH=$PATH" --args \
+              --config-file "${package.configuration.constructFiles.generatedConfig}" "$@"
+          '')
+        ];
       };
     };
 }
