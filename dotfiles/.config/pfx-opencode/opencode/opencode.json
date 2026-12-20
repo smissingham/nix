@@ -69,6 +69,6 @@
   "permissions": [
     { "action": "read", "resource": "**/.env*", "effect": "deny" },
     { "action": "shell", "resource": "*", "effect": "allow" },
-    { "action": "external_directory", "resource": "*", "effect": "allow" }
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
   ]
 }

@@ -18,6 +18,7 @@ in
           flake.config.profiles.smissingham
           flake.config.hosts.shared
           flake.config.modules.shared.appbundles
+          flake.config.modules.nixos.factoryHost
           # flake.config.modules.shared.nixbuilders
           flake.config.modules.nixos.firewall
           flake.config.modules.nixos.hyprland
@@ -101,7 +102,6 @@ in
 
         firewall.allowedTCPPorts = [
           3000
-          9876
           9877
           9878
         ];

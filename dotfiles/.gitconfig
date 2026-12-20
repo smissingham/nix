@@ -7,6 +7,12 @@
 [url "https://github.com/"]
   insteadOf = git@github.com:
   insteadOf = ssh://git@github.com/
+[credential "https://gitlab.pricefx.eu"]
+  helper =
+  helper = !glab auth git-credential
+[url "https://gitlab.pricefx.eu/"]
+  insteadOf = git@gitlab.pricefx.eu:
+  insteadOf = ssh://git@gitlab.pricefx.eu/
 [lfs "customtransfer.xet"]
 	path = git-xet
 	args = transfer

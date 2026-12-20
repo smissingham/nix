@@ -38,6 +38,8 @@ in
         terminal = ${luaString apps.terminal}
         termPop = terminal .. " --class popup.app"
 
+        hl.config({ general = { col = { active_border = "rgb(b43cff)" } } })
+
         ${luaMonitorConfig}
       '';
     in

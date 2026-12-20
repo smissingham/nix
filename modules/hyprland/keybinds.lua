@@ -27,7 +27,7 @@ hl.bind(mod .. " + SHIFT + V", hl.dsp.exec_cmd("noctalia msg panel-open clipboar
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.exit())
 hl.bind(mod .. " + SHIFT + slash", hl.dsp.window.float({ toggle = true }))
-hl.bind(mod .. " + P", hl.dsp.window.pseudo({ toggle = true }))
+hl.config({ dwindle = { preserve_split = true } })
 hl.bind(mod .. " + grave", hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + G", hl.dsp.group.toggle())
 hl.bind(mod .. " + SHIFT + M", hl.dsp.window.fullscreen({ mode = 0 }))
@@ -42,29 +42,80 @@ hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mod .. " + SHIFT + L", hl.dsp.window.move({ direction = "right" }))
 
-local function resize_focused(delta)
+local function active_tile()
+	local window = hl.get_active_window()
+	if
+		window
+		and not window.floating
+		and window.layout
+		and window.layout.name == "dwindle"
+		and not window.workspace.has_fullscreen
+	then
+		return window
+	end
+end
+
+local function join_with(direction, axis, forward)
 	return function()
-		local window = hl.get_active_window()
+		local window = active_tile()
 		if not window then
 			return
 		end
 
-		local monitor = window.monitor or hl.get_active_monitor()
-		if not monitor then
+		-- At a workspace edge, a normal move could send the window to another monitor.
+		for _, other in ipairs(window.workspace:get_windows()) do
+			local beyond = forward and other.at[axis] >= window.at[axis] + window.size[axis]
+				or not forward and other.at[axis] + other.size[axis] <= window.at[axis]
+			if not other.floating and beyond then
+				-- Dwindle moves past the neighbor. Rotate the new split and restore AeroSpace's order.
+				hl.dispatch(hl.dsp.layout("preselect " .. direction))
+				hl.dispatch(hl.dsp.window.move({ direction = direction }))
+				hl.dispatch(hl.dsp.layout("togglesplit"))
+				hl.dispatch(hl.dsp.layout("swapsplit"))
+				return
+			end
+		end
+	end
+end
+
+hl.bind(mod .. " + SHIFT + CTRL + H", join_with("left", "x", false))
+hl.bind(mod .. " + SHIFT + CTRL + J", join_with("down", "y", true))
+hl.bind(mod .. " + SHIFT + CTRL + K", join_with("up", "y", false))
+hl.bind(mod .. " + SHIFT + CTRL + L", join_with("right", "x", true))
+
+local function resize_focused(delta)
+	return function()
+		local window = active_tile()
+		if not window then
+			return
+		end
+		local tiled = 0
+		for _, other in ipairs(window.workspace:get_windows()) do
+			if not other.floating then
+				tiled = tiled + 1
+			end
+		end
+		if tiled < 2 then
 			return
 		end
 
-		local window_center_x = window.at.x + (window.size.x / 2)
-		local monitor_center_x = monitor.x + (monitor.width / 2)
+		-- Dwindle doesn't expose the parent split. Read the opposite slot, then restore it before rendering.
+		local at, size = window.at, window.size
+		hl.dispatch(hl.dsp.layout("swapsplit"))
+		local opposite, other_size = window.at, window.size
+		hl.dispatch(hl.dsp.layout("swapsplit"))
 
-		if window_center_x < monitor_center_x then
-			hl.dispatch(hl.dsp.cursor.move_to_corner({ corner = 1, window = window }))
-			hl.dispatch(hl.dsp.window.resize({ x = delta, y = 0, relative = true, window = window }))
+		local axis = at.x == opposite.x and "y" or "x"
+		if at[axis] == opposite[axis] then
 			return
 		end
 
-		hl.dispatch(hl.dsp.cursor.move_to_corner({ corner = 0, window = window }))
-		hl.dispatch(hl.dsp.window.resize({ x = delta * -1, y = 0, relative = true, window = window }))
+		-- Dwindle's ratio is twice the first slot's share of the parent.
+		local gaps = hl.get_config("general.gaps_in")
+		local gap = axis == "x" and gaps.left + gaps.right or gaps.top + gaps.bottom
+		local span = size[axis] + other_size[axis] + 2 * (gap + 2 * hl.get_config("general.border_size"))
+		local change = at[axis] < opposite[axis] and delta or -delta
+		hl.dispatch(hl.dsp.layout("splitratio " .. (2 * change / span)))
 	end
 end
 
