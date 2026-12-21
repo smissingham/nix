@@ -11,6 +11,7 @@ in
         lib,
         options,
         pkgs,
+        pkgsunstable,
         ...
       }:
       {
@@ -18,6 +19,7 @@ in
           flake.config.profiles.smissingham
           flake.config.hosts.shared
           flake.config.modules.shared.appbundles
+          flake.config.modules.shared.sync
           flake.config.modules.nixos.factoryHost
           flake.config.modules.nixos.coeusProxy
           # flake.config.modules.shared.nixbuilders
@@ -34,6 +36,7 @@ in
 
         #---------- HOST-ONLY PACKAGES ----------#
         environment.systemPackages = [
+          pkgsunstable.immich-cli
           pkgs.nvitop
         ];
 
@@ -42,10 +45,42 @@ in
           comms.enable = true;
           development.enable = true;
           entertainment.enable = true;
+          photography.enable = true;
           productivity.enable = true;
         };
 
         #---------- APPLICATIONS ----------#
+        sync = {
+          obsidian.paths = [
+            {
+              local = "${config.user.paths.home}/Documents/Vault";
+              remote = "Vault";
+              syncMode = "bidirectional";
+            }
+          ];
+          filen.paths = [
+            {
+              local = "~/Documents/Nix";
+              remote = "/Nix";
+              syncMode = "twoWay";
+            }
+            {
+              local = "~/Documents/Projects";
+              remote = "/backups/coeus/projects";
+              syncMode = "localBackup";
+            }
+            {
+              local = "~/Documents/Vault";
+              remote = "/backups/coeus/vault";
+              syncMode = "localBackup";
+            }
+            {
+              local = "~/.ssh";
+              remote = "/backups/coeus/ssh";
+              syncMode = "localBackup";
+            }
+          ];
+        };
         podman.enable = true;
         ssh.enable = true;
         steam.enable = true;
@@ -203,16 +238,14 @@ in
         programs.nix-ld.enable = true;
         environment.sessionVariables.NIX_LD_LIBRARY_PATH = lib.mkForce "/run/current-system/sw/share/nix-ld/lib";
 
-        systemd =
-          lib.optionalAttrs (options.systemd ? sleep && options.systemd.sleep ? settings)
-            {
-              sleep.settings.Sleep = {
-                AllowSuspend = "no";
-                AllowHibernation = "no";
-                AllowHybridSleep = "no";
-                AllowSuspendThenHibernate = "no";
-              };
-            };
+        systemd = lib.optionalAttrs (options.systemd ? sleep && options.systemd.sleep ? settings) {
+          sleep.settings.Sleep = {
+            AllowSuspend = "no";
+            AllowHibernation = "no";
+            AllowHybridSleep = "no";
+            AllowSuspendThenHibernate = "no";
+          };
+        };
 
         services.udev.extraRules = ''
           SUBSYSTEM=="usb", ATTRS{idVendor}=="3511", ATTRS{idProduct}=="2f06", DRIVER=="usbhid", ATTR{authorized}="0"

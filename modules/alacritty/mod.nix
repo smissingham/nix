@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ ... }:
 let
   pname = "sm-alacritty";
   shiftEnter = builtins.fromJSON ''"\u001b[13;2u"'';
@@ -8,7 +8,9 @@ in
   modules.shared.alacritty =
     {
       config,
+      inputs,
       lib,
+      options,
       pkgs,
       ...
     }:
@@ -65,18 +67,25 @@ in
     {
       options.alacritty.enable = lib.mkEnableOption "Alacritty terminal setup";
 
-      config = lib.mkIf config.alacritty.enable {
-        environment.systemPackages = [
-          package
-        ]
-        ++ lib.optionals pkgs.stdenv.isDarwin [
-          (pkgs.writeShellScriptBin "${pname}-app" ''
-            # Launch the original bundle so AeroSpace can see its windows.
-            exec /usr/bin/open -na "${pkgs.alacritty}/Applications/Alacritty.app" \
-              --env "PATH=$PATH" --args \
-              --config-file "${package.configuration.constructFiles.generatedConfig}" "$@"
-          '')
-        ];
-      };
+      config = lib.mkIf config.alacritty.enable (
+        if options.system ? primaryUser then
+          inputs.wrapper-modules.wrappers.darwinApp.wrap {
+            inherit config pkgs;
+            cli = "alacritty";
+            # Nixpkgs links Contents/MacOS to bin; give the signer a real executable.
+            package = (pkgs.callPackage inputs.nix-mac-app-identity { }).stabilizeApp (
+              pkgs.runCommand "alacritty-native" { } ''
+                mkdir -p "$out"
+                cp -RL ${pkgs.alacritty}/Applications "$out/"
+              ''
+            );
+            bundle = "Alacritty";
+            launcher = pname;
+            files."alacritty/alacritty.toml" =
+              package.configuration.constructFiles.generatedConfig;
+          }
+        else
+          { environment.systemPackages = [ package ]; }
+      );
     };
 }

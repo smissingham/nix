@@ -71,6 +71,7 @@ end
 
 require("lazy").setup({
   spec = plugin_imports(),
+  performance = { rtp = { paths = { vim.fs.joinpath(current_file_dir(), "../..") } } },
   install = { colorscheme = { "habamax" } },
   checker = { enabled = false },
   rocks = { enabled = false }

@@ -25,6 +25,8 @@ in
         y = "sm-yazi";
         kk = "sesh_browser";
         kj = "sm-neovim";
+        oc = "opencode";
+        ocs = "opencode serve --hostname 0.0.0.0";
         ocl = "nix run github:anomalyco/opencode/production -- ";
         gg = "lazygit";
 

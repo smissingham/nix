@@ -18,6 +18,8 @@ return {
     },
     config = function()
       vim.cmd.colorscheme("catppuccin-macchiato")
+      local palette = require("catppuccin.palettes").get_palette("macchiato")
+      vim.api.nvim_set_hl(0, "@embedded.nix", { bg = palette.mantle })
     end
   },
   {

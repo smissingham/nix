@@ -3,7 +3,11 @@ flake@{ ... }:
   hosts.plutus = {
     system = "aarch64-darwin";
     module =
-      { config, lib, ... }:
+      {
+        config,
+        lib,
+        ...
+      }:
       {
         imports = [
           flake.config.profiles.smissingham
@@ -11,13 +15,10 @@ flake@{ ... }:
           flake.config.modules.shared.appbundles
           flake.config.modules.darwin.appbundlesHomebrew
           flake.config.modules.shared.nixbuilders
-          flake.config.modules.shared.filen
-          flake.config.modules.darwin.aerospace
+          flake.config.modules.shared.sync
           flake.config.modules.darwin.firewall
           flake.config.modules.darwin.homebrew
-          flake.config.modules.darwin.obsidian
           flake.config.modules.darwin.podman
-          flake.config.modules.darwin.skhd
           flake.config.modules.darwin.ssh
           flake.config.modules.darwin.tailscale
         ];
@@ -25,6 +26,7 @@ flake@{ ... }:
         #---------- BUNDLES ----------#
         appbundles = {
           comms.enable = true;
+          desktop.enable = true;
           development.enable = true;
           entertainment.enable = true;
           photography.enable = true;
@@ -35,26 +37,39 @@ flake@{ ... }:
         ssh.enable = true;
         tailscale.enable = true;
         podman.enable = true;
-        obsidian = {
-          continuous = false; # Enable after obsidian-pair.
-          vaults = {
-            family = "family";
-            sean = "second-brain";
-          };
-        };
-        filen = {
-          enable = true;
-          syncPairs.ssh = {
-            local = "~/.ssh";
-            remote = "/backups/plutus/ssh";
-            syncMode = "localBackup";
-            ignore = [ "agent/" ];
-          };
+        sync = {
+          obsidian.paths = [
+            {
+              local = "${config.user.paths.home}/Documents/Vault";
+              remote = "Vault";
+              syncMode = "bidirectional";
+            }
+          ];
+          filen.paths = [
+            {
+              local = "~/Documents/Nix";
+              remote = "/Nix";
+              syncMode = "twoWay";
+            }
+            {
+              local = "~/Documents/Projects";
+              remote = "/backups/plutus/projects";
+              syncMode = "localBackup";
+            }
+            {
+              local = "~/Documents/Vault";
+              remote = "/backups/plutus/vault";
+              syncMode = "localBackup";
+            }
+            {
+              local = "~/.ssh";
+              remote = "/backups/plutus/ssh";
+              syncMode = "localBackup";
+            }
+          ];
         };
 
         #---------- FEATURES ----------#
-        skhd.enable = true;
-        aerospace.enable = true;
         homebrewSetup.enable = true;
         nixbuilders = {
           enable = true;
@@ -137,10 +152,6 @@ flake@{ ... }:
             };
 
             CustomUserPreferences = {
-              # Show previews: Never. macOS 27 stores this in the usernoted group container.
-              ${lib.escapeShellArg "${config.user.paths.home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"}.content_visibility =
-                1;
-
               "com.apple.desktopservices" = {
                 DSDontWriteNetworkStores = true;
                 DSDontWriteUSBStores = true;

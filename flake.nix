@@ -18,7 +18,10 @@ rec {
     wrapper-modules.url = "github:smissingham/nix-wrapper-modules";
 
     # ---------- Custom Package Sources ---------- #
+    # Newer releases have stale Bun dependency hashes.
+    opencode.url = "github:anomalyco/opencode/b0cda2010be9ee03ef2604a97f464d50b6246c8a";
     hex.url = "github:anomalyco/hex";
+    vicinae.url = "github:vicinaehq/vicinae";
     mypkgs.url = "github:smissingham/nixpkgs/develop";
     microvm-nix.url = "github:microvm-nix/microvm.nix";
     microvm-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -27,6 +30,8 @@ rec {
 
     # ---------- Nix on Darwin ---------- #
     nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+    nix-mac-app-identity.url = "github:natsukium/nix-mac-app-identity";
+    nix-mac-app-identity.flake = false;
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     homebrew-core.url = "github:homebrew/homebrew-core";
     homebrew-core.flake = false;
@@ -64,7 +69,12 @@ rec {
         # Local names win, so ./wrappers/foo.nix overrides upstream wrappers.foo.
         wrappedInputs = inputs // {
           wrapper-modules = inputs.wrapper-modules // {
-            wrappers = inputs.wrapper-modules.wrappers // localWrappers;
+            wrappers =
+              inputs.wrapper-modules.wrappers
+              // localWrappers
+              // {
+                darwinApp.wrap = import ./wrappers/darwinApp { inherit inputs lib; };
+              };
           };
         };
 
@@ -129,6 +139,7 @@ rec {
           (inputs.import-tree ./hosts)
           (inputs.import-tree ./modules)
           (inputs.import-tree ./packages)
+          (inputs.import-tree ./packages-pfx)
           (inputs.import-tree ./containers)
         ];
 

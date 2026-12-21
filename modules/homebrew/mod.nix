@@ -26,7 +26,8 @@
 
         homebrew = {
           enable = true;
-          onActivation.cleanup = "zap";
+          # Removing a cask must not wipe browser profiles, messages or vault settings.
+          onActivation.cleanup = "uninstall";
           taps = [
             "homebrew/core"
             "homebrew/cask"

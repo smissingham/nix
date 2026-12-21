@@ -7,7 +7,7 @@ hyper - a    : $BROWSER --app=https://chatgpt.com
 # Native Apps
 hyper - w    : $BROWSER
 hyper - t    : $TERMINAL
-hyper - l    : osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'
+hyper - l    : skhd -k "ctrl + cmd - q"
 
 # TUI's
 hyper - o    : $TERMINAL -e opencode
@@ -19,6 +19,7 @@ hyper - n    : $TERMINAL -e sesh connect Notes
 #################### Application Control ####################
 
 # General rebinds
+cmd + shift - v : vicinae cmd launch clipboard:history
 fn - h      : skhd -k "left"
 fn - j      : skhd -k "down"
 fn - k      : skhd -k "up"
@@ -36,17 +37,18 @@ ctrl - 0x1B       : skhd -k "cmd - 0x1B" # Minus
 
 # Common global SUPER mappings
 cmd - q [
-  "Brave Origin" : osascript -e 'tell application "System Events" to tell (first application process whose frontmost is true) to click menu item "Close Window" of menu "File" of menu bar 1'
+  "Brave Origin" : skhd -k "cmd + shift - w"
 ]
 ctrl - t [
-  "Brave Origin" : osascript -e 'tell application "System Events" to tell (first application process whose frontmost is true) to click menu item "New Tab" of menu "File" of menu bar 1'
+  "Brave Origin" : skhd -k "cmd - t"
 ]
 ctrl + shift - t [
   "Brave Origin" : skhd -k "cmd + shift - t"
 ]
 ctrl - w [
-  "Brave Origin" : osascript -e 'tell application "System Events" to tell (first application process whose frontmost is true) to click menu item "Close Tab" of menu "File" of menu bar 1'
+  "Brave Origin" : skhd -k "cmd - w"
 ]
+# Cmd-L is bound to AeroSpace focus right.
 ctrl - l [
   "Brave Origin" : osascript -e 'tell application "System Events" to tell (first application process whose frontmost is true) to click menu item "Open Location…" of menu "File" of menu bar 1'
 ]

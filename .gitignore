@@ -1,4 +1,8 @@
+.filen.trash.local/
+.filen-sync-trash/
+
 dotfiles/.config/nushell/history.txt
+
 dotfiles/.config/opencode/service*.json
 dotfiles/.config/pfx-opencode/configstore/
 dotfiles/.config/pfx-opencode/glab-cli/

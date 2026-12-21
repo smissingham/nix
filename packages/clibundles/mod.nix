@@ -1,11 +1,11 @@
-# Shared raw package bundles.
-# Keep these free of wrapped app packages to avoid cycles.
+{ inputs, ... }:
 {
   perSystem =
     {
       config,
       pkgs,
       pkgsunstable,
+      system,
       ...
     }:
     let
@@ -136,15 +136,13 @@
           ty
         ];
 
-        # ---------- Wrapped Dev Tool Package Bundle ---------- #
+        # ---------- Dev Tool Package Bundle ---------- #
         devtools = [
-          # util
+          inputs.opencode.packages.${system}.opencode
           config.packages.sm-scripts
           config.packages.sm-zsh
-
-          # wrapps
           config.packages.sm-neovim
-          pkgsUnstableFree.opencode
+          config.packages.pfx-opencode
           config.packages.sm-tmux
           config.packages.sm-television
           config.packages.sm-yazi
