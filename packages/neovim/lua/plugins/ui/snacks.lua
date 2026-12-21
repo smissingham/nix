@@ -684,26 +684,6 @@ return {
 					})
 				end,
 			},
-			{
-				"<leader>w",
-				desc = "personal shortcuts documentation",
-				function()
-					Snacks.win({
-						file = vim.fn.expand(
-							"~/documents/obsidian/second-brain/@public/software engineering/neovim & tmux.md"
-						),
-						width = 0.8,
-						height = 0.8,
-						wo = {
-							spell = false,
-							wrap = false,
-							signcolumn = "yes",
-							statuscolumn = " ",
-							conceallevel = 3,
-						},
-					})
-				end,
-			},
 		},
 		init = function()
 			vim.api.nvim_create_autocmd("User", {

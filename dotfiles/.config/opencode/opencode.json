@@ -10,48 +10,10 @@
   "plugins": ["@dietrichgebert/ponytail"],
   "mcp": {
     "servers": {
-      "jina": {
-        "type": "remote",
-        "url": "https://mcp.jina.ai/v1",
-        "headers": {
-          "Authorization": "Bearer {env:JINA_API_KEY}"
-        }
-      },
-      "zai-web-search": {
-        "type": "remote",
-        "url": "https://api.z.ai/api/mcp/web_search_prime/mcp",
-        "headers": {
-          "Authorization": "Bearer {env:Z_AI_API_KEY}"
-        }
-      },
-      "zai-web-reader": {
-        "type": "remote",
-        "url": "https://api.z.ai/api/mcp/web_reader/mcp",
-        "headers": {
-          "Authorization": "Bearer {env:Z_AI_API_KEY}"
-        }
-      },
       "plaud": {
         "disabled": true,
         "type": "remote",
         "url": "https://mcp.plaud.ai/mcp"
-      },
-      "zread": {
-        "disabled": true,
-        "type": "remote",
-        "url": "https://api.z.ai/api/mcp/zread/mcp",
-        "headers": {
-          "Authorization": "Bearer {env:Z_AI_API_KEY}"
-        }
-      },
-      "zai-vision": {
-        "disabled": true,
-        "type": "local",
-        "command": ["bunx", "-y", "@z_ai/mcp-server"],
-        "environment": {
-          "Z_AI_API_KEY": "{env:Z_AI_API_KEY}",
-          "Z_AI_MODE": "ZAI"
-        }
       },
       "playwright": {
         "disabled": true,
@@ -64,26 +26,6 @@
           "--browser",
           "chromium"
         ]
-      }
-    }
-  },
-  "providers": {
-    "huggingface-endpoint": {
-      "package": "@opencode/ai/providers/openai-compatible",
-      "name": "Hugging Face Inference Endpoint",
-      "settings": {
-        "baseURL": "{env:HF_IE_URL}",
-        "apiKey": "{env:HF_IE_INFERENCE}"
-      },
-      "models": {
-        "Qwen/Qwen3.8-27B": {
-          "name": "Qwen 3.8 27B (Hugging Face)"
-        }
-      }
-    },
-    "zai-coding-plan": {
-      "settings": {
-        "apiKey": "{env:Z_AI_API_KEY}"
       }
     }
   }

@@ -91,8 +91,8 @@ flake@{ ... }:
           "microsoft-word"
           "onedrive"
           "gimp"
+          "hex"
           "loom"
-          "claude"
           "plaud"
         ];
 

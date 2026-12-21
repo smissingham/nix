@@ -55,8 +55,8 @@ in
               ];
               RunAtLoad = true;
               KeepAlive = true;
-              StandardOutPath = "/tmp/aerospace.log";
-              StandardErrorPath = "/tmp/aerospace.log";
+              StandardOutPath = "${config.user.paths.home}/Library/Logs/org.nixos.aerospace.log";
+              StandardErrorPath = "${config.user.paths.home}/Library/Logs/org.nixos.aerospace.log";
             };
           };
 
@@ -64,8 +64,8 @@ in
             serviceConfig = {
               ProgramArguments = [ "${pkgs.jankyborders}/bin/borders" ] ++ bordersConfig;
               RunAtLoad = true;
-              StandardOutPath = "/tmp/borders.log";
-              StandardErrorPath = "/tmp/borders.log";
+              StandardOutPath = "${config.user.paths.home}/Library/Logs/org.nixos.borders.log";
+              StandardErrorPath = "${config.user.paths.home}/Library/Logs/org.nixos.borders.log";
             };
           };
         };

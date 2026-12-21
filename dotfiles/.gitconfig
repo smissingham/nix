@@ -1,6 +1,6 @@
 [user]
   name = Sean Missingham
-  email = sean@missingham.com
+  email = sean@missingham.net
 [credential "https://github.com"]
   helper =
   helper = !gh auth git-credential

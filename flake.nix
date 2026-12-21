@@ -18,8 +18,6 @@ rec {
     wrapper-modules.url = "github:smissingham/nix-wrapper-modules";
 
     # ---------- Custom Package Sources ---------- #
-    # Newer releases have stale Bun dependency hashes.
-    opencode.url = "github:anomalyco/opencode/b0cda2010be9ee03ef2604a97f464d50b6246c8a";
     hex.url = "github:anomalyco/hex";
     mypkgs.url = "github:smissingham/nixpkgs/develop";
     microvm-nix.url = "github:microvm-nix/microvm.nix";
@@ -28,8 +26,7 @@ rec {
     nixos-cix-cd8180.inputs.nixpkgs.follows = "nixpkgs";
 
     # ---------- Nix on Darwin ---------- #
-    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     homebrew-core.url = "github:homebrew/homebrew-core";
     homebrew-core.flake = false;
@@ -132,7 +129,6 @@ rec {
           (inputs.import-tree ./hosts)
           (inputs.import-tree ./modules)
           (inputs.import-tree ./packages)
-          (inputs.import-tree ./packages-pfx)
           (inputs.import-tree ./containers)
         ];
 

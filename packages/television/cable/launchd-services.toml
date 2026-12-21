@@ -58,6 +58,14 @@ mode = "execute"
 
 [actions.log]
 description = "Show recent logs for the selected service"
-command = "log show --predicate 'subsystem == \"{split:\\t:0}\" OR senderImagePath CONTAINS \"{split:\\t:0}\"' --last 1h --debug --info | less"
+command = '''
+label='{split:	:0}'
+file="$HOME/Library/Logs/$label.log"
+if [ -f "$file" ]; then
+  less -R +G -- "$file"
+else
+  /usr/bin/log show --predicate "subsystem == \"$label\" OR senderImagePath CONTAINS \"$label\"" --last 1h --debug --info | less -R +G
+fi
+'''
 shell = "bash"
 mode = "execute"

@@ -3,6 +3,9 @@ let
   smissingham = rec {
     username = "smissingham";
     name = "Sean Missingham";
+    email = "sean@missingham.net";
+    timeZone = "Australia/Brisbane";
+    locale = "en_AU";
     nixConfigHome = paths: "${paths.home}/Documents/Nix";
 
     apps = {
@@ -16,6 +19,7 @@ let
     };
 
     env = {
+      LANG = "${locale}.UTF-8";
       TERM = "xterm-256color";
       BROWSER = apps.browser;
       EDITOR = apps.editor;
@@ -39,6 +43,7 @@ let
         description = "Shared user preferences.";
       };
 
+      # ---------- Shared ---------- #
       config = {
         user = user // rec {
           shell = user.shell // {
@@ -65,6 +70,7 @@ let
           // (user.env or { });
         };
 
+        time.timeZone = user.timeZone;
         environment.variables = config.user.env;
 
         users.users.${config.user.username} = {
@@ -75,8 +81,16 @@ let
 
         environment.shells = [ config.user.shell.path ];
       }
+
+      # ---------- NixOS ---------- #
+      // lib.optionalAttrs (options ? i18n) {
+        i18n.defaultLocale = user.env.LANG;
+      }
+
+      # ---------- Darwin ---------- #
       // lib.optionalAttrs (options.system ? primaryUser) {
         system.primaryUser = config.user.username;
+        system.defaults.CustomUserPreferences.NSGlobalDomain.AppleLocale = user.locale;
 
         system.activationScripts.extraActivation.text = lib.mkAfter ''
           /usr/bin/dscl . -create ${config.user.paths.home} UserShell ${config.user.shell.path}

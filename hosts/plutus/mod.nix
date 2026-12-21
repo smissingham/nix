@@ -3,7 +3,7 @@ flake@{ ... }:
   hosts.plutus = {
     system = "aarch64-darwin";
     module =
-      { ... }:
+      { config, lib, ... }:
       {
         imports = [
           flake.config.profiles.smissingham
@@ -11,9 +11,11 @@ flake@{ ... }:
           flake.config.modules.shared.appbundles
           flake.config.modules.darwin.appbundlesHomebrew
           flake.config.modules.shared.nixbuilders
+          flake.config.modules.shared.filen
           flake.config.modules.darwin.aerospace
           flake.config.modules.darwin.firewall
           flake.config.modules.darwin.homebrew
+          flake.config.modules.darwin.obsidian
           flake.config.modules.darwin.podman
           flake.config.modules.darwin.skhd
           flake.config.modules.darwin.ssh
@@ -30,9 +32,25 @@ flake@{ ... }:
         };
 
         #---------- APPLICATIONS ----------#
-        podman.enable = true;
         ssh.enable = true;
         tailscale.enable = true;
+        podman.enable = true;
+        obsidian = {
+          continuous = false; # Enable after obsidian-pair.
+          vaults = {
+            family = "family";
+            sean = "second-brain";
+          };
+        };
+        filen = {
+          enable = true;
+          syncPairs.ssh = {
+            local = "~/.ssh";
+            remote = "/backups/plutus/ssh";
+            syncMode = "localBackup";
+            ignore = [ "agent/" ];
+          };
+        };
 
         #---------- FEATURES ----------#
         skhd.enable = true;
@@ -53,30 +71,44 @@ flake@{ ... }:
           computerName = "plutus";
         };
 
-        firewall.allowedTCPPorts = [ 4096 ];
-
         #---------- SYSTEM BEHAVIOR ----------#
         system = {
+          # power.sleep.display applies one timeout to both power sources.
+          activationScripts.extraActivation.text = lib.mkAfter ''
+            /usr/bin/pmset -c displaysleep 5
+            /usr/bin/pmset -b displaysleep 2
+
+            # macOS requires authentication to change the effective lock delay.
+            lockIsImmediate() {
+              sudo --user=${config.user.username} -- /usr/sbin/sysadminctl -screenLock status 2>&1 |
+                grep -Fq 'screenLock delay is immediate'
+            }
+            if ! lockIsImmediate; then
+              sudo --user=${config.user.username} -- /usr/sbin/sysadminctl -screenLock immediate -password -
+              lockIsImmediate || { echo "Could not verify immediate screen lock" >&2; exit 1; }
+            fi
+          '';
+
           defaults = {
             ".GlobalPreferences"."com.apple.mouse.scaling" = 2.5;
-            spaces.spans-displays = false;
 
             dock = {
               autohide = true;
               show-recents = false;
-              launchanim = true;
               orientation = "right";
               magnification = true;
               largesize = 64;
               tilesize = 48;
               expose-group-apps = true;
+              mru-spaces = false;
             };
 
             finder = {
               _FXShowPosixPathInTitle = true;
               FXEnableExtensionChangeWarning = false;
               FXPreferredViewStyle = "Nlsv";
-              AppleShowAllExtensions = true;
+              FXDefaultSearchScope = "SCcf";
+              _FXSortFoldersFirst = true;
               AppleShowAllFiles = true;
               QuitMenuItem = true;
               ShowStatusBar = true;
@@ -84,27 +116,30 @@ flake@{ ... }:
             };
 
             NSGlobalDomain = {
-              AppleICUForce24HourTime = false;
+              AppleShowAllExtensions = true;
               AppleInterfaceStyle = "Dark";
-              AppleInterfaceStyleSwitchesAutomatically = false;
-              AppleMeasurementUnits = "Centimeters";
-              AppleMetricUnits = 1;
-              AppleTemperatureUnit = "Celsius";
               InitialKeyRepeat = 15;
               KeyRepeat = 2;
               NSAutomaticCapitalizationEnabled = false;
               NSAutomaticDashSubstitutionEnabled = false;
               NSAutomaticPeriodSubstitutionEnabled = false;
               NSAutomaticQuoteSubstitutionEnabled = false;
-              NSAutomaticSpellingCorrectionEnabled = true;
               NSNavPanelExpandedStateForSaveMode = true;
               NSNavPanelExpandedStateForSaveMode2 = true;
             };
 
+            SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
+            CustomSystemPreferences."/Library/Preferences/com.apple.SoftwareUpdate" = {
+              AutomaticCheckEnabled = true;
+              AutomaticDownload = true;
+              ConfigDataInstall = true;
+              CriticalUpdateInstall = true;
+            };
+
             CustomUserPreferences = {
-              NSGlobalDomain = {
-                #NSUserKeyEquivalents = appShortcuts;
-              };
+              # Show previews: Never. macOS 27 stores this in the usernoted group container.
+              ${lib.escapeShellArg "${config.user.paths.home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"}.content_visibility =
+                1;
 
               "com.apple.desktopservices" = {
                 DSDontWriteNetworkStores = true;
@@ -112,9 +147,6 @@ flake@{ ... }:
               };
 
               "com.apple.finder" = {
-                _FXSortFoldersFirst = true;
-                FXDefaultSearchScope = "SCcf";
-                FXPreferredViewStyle = "Nlsv";
                 SidebarZoneOrder1 = [
                   "favorites"
                   "devices"
@@ -122,29 +154,6 @@ flake@{ ... }:
                   "tags"
                   "icloud_drive"
                 ];
-              };
-
-              "com.apple.screencapture" = {
-                location = "~/Documents/Screenshots";
-                type = "png";
-              };
-
-              "com.apple.dock" = {
-                workspaces-auto-swoosh = true;
-                mru-spaces = false;
-              };
-
-              "com.apple.SoftwareUpdate" = {
-                AutomaticCheckEnabled = true;
-                ScheduleFrequency = 1;
-                AutomaticDownload = 0;
-                CriticalUpdateInstall = 1;
-              };
-
-              "com.apple.symbolichotkeys" = {
-                AppleSymbolicHotKeys = {
-                  "60".enabled = false;
-                };
               };
             };
           };

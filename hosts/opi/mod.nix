@@ -22,8 +22,6 @@ flake@{ inputs, ... }:
         ssh.enable = true;
 
         #---------- HOST IDENTITY ----------#
-        time.timeZone = "America/Chicago";
-
         users.users.${config.user.username} = {
           isNormalUser = true;
           extraGroups = [

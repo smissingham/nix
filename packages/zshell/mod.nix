@@ -25,13 +25,10 @@ in
         y = "sm-yazi";
         kk = "sesh_browser";
         kj = "sm-neovim";
-        oc = "sm-opencode";
-        ocs = "sm-opencode serve --hostname 0.0.0.0";
         ocl = "nix run github:anomalyco/opencode/production -- ";
         gg = "lazygit";
 
         # custom wrapper overrides
-        herdr = "sm-herdr";
         tv = "sm-television";
         tmux = "sm-tmux";
         vm = "nix run $NIX_CONFIG_HOME#vm-dev";

@@ -144,12 +144,7 @@
 
           # wrapps
           config.packages.sm-neovim
-          config.packages.sm-herdr
-          config.packages.sm-opencode
-          config.packages.sm-pi
-          config.packages.pfx-opencode
-          config.packages.pfx-claude
-          pkgsUnstableFree.codex
+          pkgsUnstableFree.opencode
           config.packages.sm-tmux
           config.packages.sm-television
           config.packages.sm-yazi
@@ -163,6 +158,8 @@
         name = "sm-cli-devtools";
         meta.description = "Sean's command-line development tool bundle";
         paths = clibundles.devtools;
+        # Hugging Face also ships an agent CLI; keep the host bundle OpenCode-only.
+        postBuild = "rm -f $out/bin/tiny-agents";
       };
 
       _module.args.sm-clibundles = clibundles;

@@ -19,7 +19,10 @@ let
   diskImage = "disk/root.img";
 
   t3Port = 3773;
-  akunaPort = "9876";
+  tunnelPorts = [
+    3774
+    9876
+  ];
   sshPort = 2222;
   mac = "02:00:00:00:00:02";
   dns = [
@@ -30,7 +33,12 @@ in
 {
   # Coeus — VM storage and lifecycle
   modules.nixos.factoryHost =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       unit = "microvm@${hostName}.service";
       diskDir = "${config.user.paths.data}/microvms/${hostName}";
@@ -95,19 +103,20 @@ in
       };
 
       # QEMU user networking can't reach services bound to guest loopback.
-      systemd.services."${hostName}-akuna" = {
-        description = "Forward local Akuna requests to ${hostName} over SSH";
+      systemd.services."${hostName}-tunnel" = {
+        description = "Forward local ports to ${hostName} over SSH";
         wantedBy = [ unit ];
         bindsTo = [ unit ];
         after = [ unit ];
         serviceConfig = {
           User = config.user.username;
-          ExecStart = builtins.concatStringsSep " " [
-            "${ssh} -o ExitOnForwardFailure=yes -N"
-            "-L 127.0.0.1:${akunaPort}:127.0.0.1:${akunaPort}"
-            "-L [::1]:${akunaPort}:127.0.0.1:${akunaPort}"
-            "127.0.0.1"
-          ];
+          ExecStart =
+            tunnelPorts
+            |> lib.concatMapStringsSep " " (
+              port:
+              "-L 127.0.0.1:${toString port}:127.0.0.1:${toString port} -L [::1]:${toString port}:127.0.0.1:${toString port}"
+            )
+            |> (forwards: "${ssh} -o ExitOnForwardFailure=yes -N ${forwards} 127.0.0.1");
           Restart = "always";
           RestartSec = "5s";
         };
@@ -215,6 +224,9 @@ in
         pkgs,
         ...
       }:
+      let
+        projects = "${config.user.paths.home}/Projects";
+      in
       {
         imports = [
           inputs.microvm-nix.nixosModules.microvm
@@ -253,19 +265,14 @@ in
           ];
           writableStoreOverlay = "/nix/.rw-store";
           storeOnDisk = true;
-          shares =
+          shares = [
             {
-              projects = "${config.user.paths.home}/Projects";
-              notes = "${config.user.paths.home}/Documents/Notes";
+              tag = "projects";
+              proto = "virtiofs";
+              source = projects;
+              mountPoint = projects;
             }
-            |> lib.mapAttrsToList (
-              tag: path: {
-                inherit tag;
-                proto = "virtiofs";
-                source = path;
-                mountPoint = path;
-              }
-            );
+          ];
           interfaces = [
             {
               type = "user";
@@ -296,7 +303,8 @@ in
             AllowAgentForwarding = false;
             X11Forwarding = false;
             AllowTcpForwarding = "local";
-            PermitOpen = "127.0.0.1:${akunaPort}";
+            PermitOpen =
+              tunnelPorts |> lib.concatMapStringsSep " " (port: "127.0.0.1:${toString port}");
           };
         };
         systemd.services.factory-fingerprint = {
@@ -323,15 +331,13 @@ in
         programs.nix-ld.enable = true;
         fonts.packages = [ pkgs.dejavu_fonts ];
         environment.etc."t3code/policy.json".source =
-          "${config.user.paths.home}/Projects/factory/apps/t3code/policy.json";
+          "${projects}/factory/apps/t3code/policy.json";
         environment.profiles = lib.mkBefore [ "$HOME/.local/share/factory-runtime" ];
 
-        # Start the user manager only after the live shares are mounted.
+        # Start the user manager only after Projects is mounted.
         systemd.services."user@1000" = {
           overrideStrategy = "asDropin";
-          unitConfig.RequiresMountsFor = map (
-            share: share.mountPoint
-          ) config.microvm.shares;
+          unitConfig.RequiresMountsFor = projects;
         };
         systemd.user.services.factory-config = {
           wantedBy = [ "default.target" ];

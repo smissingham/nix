@@ -26,6 +26,7 @@
 
         homebrew = {
           enable = true;
+          onActivation.cleanup = "zap";
           taps = [
             "homebrew/core"
             "homebrew/cask"

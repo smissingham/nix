@@ -19,6 +19,7 @@ in
           flake.config.hosts.shared
           flake.config.modules.shared.appbundles
           flake.config.modules.nixos.factoryHost
+          flake.config.modules.nixos.coeusProxy
           # flake.config.modules.shared.nixbuilders
           flake.config.modules.nixos.firewall
           flake.config.modules.nixos.hyprland
@@ -83,8 +84,6 @@ in
         };
 
         #---------- HOST IDENTITY ----------#
-        time.timeZone = "Australia/Brisbane";
-
         users.users.${config.user.username} = {
           isNormalUser = true;
           extraGroups = [
@@ -126,21 +125,6 @@ in
           keyboards.default = {
             ids = [ "*" ];
             settings.main.capslock = "esc";
-          };
-        };
-
-        i18n = {
-          defaultLocale = "en_US.UTF-8";
-          extraLocaleSettings = {
-            LC_ADDRESS = "en_US.UTF-8";
-            LC_IDENTIFICATION = "en_US.UTF-8";
-            LC_MEASUREMENT = "en_US.UTF-8";
-            LC_MONETARY = "en_US.UTF-8";
-            LC_NAME = "en_US.UTF-8";
-            LC_NUMERIC = "en_US.UTF-8";
-            LC_PAPER = "en_US.UTF-8";
-            LC_TELEPHONE = "en_US.UTF-8";
-            LC_TIME = "en_US.UTF-8";
           };
         };
 

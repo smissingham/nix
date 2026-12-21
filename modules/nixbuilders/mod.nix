@@ -47,9 +47,12 @@
               enable = true;
               package = pkgs.darwin.linux-builder.override {
                 modules = [
-                  ({ lib, ... }: {
-                    virtualisation.host.pkgs = lib.mkForce pkgs;
-                  })
+                  (
+                    { lib, ... }:
+                    {
+                      virtualisation.host.pkgs = lib.mkForce pkgs;
+                    }
+                  )
                 ];
               };
               ephemeral = true;

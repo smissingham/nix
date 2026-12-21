@@ -47,8 +47,8 @@
               userConfigPath
             ];
             RunAtLoad = true;
-            StandardOutPath = "/tmp/skhd.log";
-            StandardErrorPath = "/tmp/skhd.log";
+            StandardOutPath = "${config.user.paths.home}/Library/Logs/org.nixos.skhd.log";
+            StandardErrorPath = "${config.user.paths.home}/Library/Logs/org.nixos.skhd.log";
           };
         };
       };

@@ -15,14 +15,6 @@
         "type": "remote",
         "url": "https://brain.pricefx.net/mcp"
       },
-      "jina": {
-        "disabled": false,
-        "type": "remote",
-        "url": "https://mcp.jina.ai/v1",
-        "headers": {
-          "Authorization": "Bearer {env:JINA_API_KEY}"
-        }
-      },
       "atlassian": {
         "type": "remote",
         "url": "https://mcp.atlassian.com/v2/mcp"
@@ -44,26 +36,6 @@
           "chromium"
         ]
       }
-    }
-  },
-  "providers": {
-    "pricefx-local": {
-      "package": "@opencode/ai/providers/openai-compatible",
-      "name": "PriceFX LLM Gateway (Local)",
-      "settings": {
-        "baseURL": "{env:PFX_GW_URL}",
-        "apiKey": "{env:PFX_GW_KEY_LOCAL}"
-      },
-      "models": {}
-    },
-    "pricefx-bedrock": {
-      "package": "@opencode/ai/providers/openai-compatible",
-      "name": "PriceFX LLM Gateway (Bedrock)",
-      "settings": {
-        "baseURL": "{env:PFX_GW_URL}",
-        "apiKey": "{env:PFX_GW_KEY_BEDROCK}"
-      },
-      "models": {}
     }
   },
   "permissions": [

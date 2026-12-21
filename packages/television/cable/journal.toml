@@ -1,13 +1,26 @@
 [metadata]
 name = "journal"
-description = "Browse systemd journal log identifiers and their logs"
-requirements = ["journalctl"]
+description = "Browse macOS user logs or the systemd journal"
+requirements = ["less"]
 
 [source]
-command = "journalctl --field SYSLOG_IDENTIFIER 2>/dev/null | sort -f"
+command = '''
+if command -v journalctl >/dev/null; then
+  journalctl -b --field SYSLOG_IDENTIFIER
+else
+  fd -t f -e log --base-directory "$HOME/Library/Logs" --color never
+fi | grep -E '^[[:alnum:]_./@ ()+-]+$' | sort -f
+'''
 
 [preview]
-command = "journalctl -b --no-pager -o short-iso -n 50 SYSLOG_IDENTIFIER='{}' 2>/dev/null"
+command = '''
+if command -v journalctl >/dev/null; then
+  journalctl -b --no-pager -o short-iso -r -n 50 SYSLOG_IDENTIFIER='{}'
+else
+  /usr/bin/tail -r -n 50 "$HOME/Library/Logs/"'{}'
+fi
+'''
+footer = "Newest first  •  Enter: browse  •  Ctrl-L: follow"
 
 [ui]
 layout = "portrait"
@@ -15,12 +28,28 @@ layout = "portrait"
 [ui.preview_panel]
 size = 70
 
+[keybindings]
+enter = "actions:full"
+ctrl-l = "actions:logs"
+
 [actions.logs]
-description = "Follow live logs for the selected identifier"
-command = "journalctl -f SYSLOG_IDENTIFIER='{}'"
+description = "Follow live logs"
+command = '''
+if command -v journalctl >/dev/null; then
+  journalctl -f SYSLOG_IDENTIFIER='{}'
+else
+  tail -n 50 -F "$HOME/Library/Logs/"'{}'
+fi
+'''
 mode = "execute"
 
 [actions.full]
-description = "View all logs for the selected identifier in a pager"
-command = "journalctl -b --no-pager -o short-iso SYSLOG_IDENTIFIER='{}' | less"
+description = "Browse and search the log"
+command = '''
+if command -v journalctl >/dev/null; then
+  journalctl -b --no-pager -o short-iso SYSLOG_IDENTIFIER='{}' | less -R +G
+else
+  less -R +G -- "$HOME/Library/Logs/"'{}'
+fi
+'''
 mode = "fork"
