@@ -21,6 +21,7 @@ in
           flake.config.modules.shared.appbundles
           flake.config.modules.shared.sync
           flake.config.modules.nixos.factoryHost
+          flake.config.modules.nixos.coeusImmich
           flake.config.modules.nixos.coeusProxy
           # flake.config.modules.shared.nixbuilders
           flake.config.modules.nixos.firewall
@@ -33,6 +34,17 @@ in
           flake.config.modules.nixos.sunshine
           flake.config.modules.nixos.tailscale
         ];
+
+        factory = {
+          operator = config.user.username;
+          workspace = "${config.user.paths.home}/Documents/Factory";
+          t3HostPort = config.coeus.ports.t3;
+          paperclipHostPort = config.coeus.ports.paperclip;
+          uplinks = [
+            "wlp7s0"
+            "enp6s0"
+          ];
+        };
 
         #---------- HOST-ONLY PACKAGES ----------#
         environment.systemPackages = [
@@ -60,11 +72,6 @@ in
           ];
           filen.paths = [
             {
-              local = "~/Documents/Nix";
-              remote = "/Nix";
-              syncMode = "twoWay";
-            }
-            {
               local = "~/Documents/Projects";
               remote = "/backups/coeus/projects";
               syncMode = "localBackup";
@@ -73,6 +80,18 @@ in
               local = "~/Documents/Vault";
               remote = "/backups/coeus/vault";
               syncMode = "localBackup";
+            }
+            {
+              local = "~/Services";
+              remote = "/backups/coeus/services";
+              syncMode = "localBackup";
+              ignore = [
+                "/immich/*"
+                "!/immich/library/"
+                "!/immich/upload/"
+                "!/immich/profile/"
+                "!/immich/backups/"
+              ];
             }
             {
               local = "~/.ssh";
@@ -121,6 +140,7 @@ in
         #---------- HOST IDENTITY ----------#
         users.users.${config.user.username} = {
           isNormalUser = true;
+          uid = 1000; # Rootless Podman health checks require a fixed UID.
           extraGroups = [
             "wheel"
             "networkmanager"
@@ -238,14 +258,16 @@ in
         programs.nix-ld.enable = true;
         environment.sessionVariables.NIX_LD_LIBRARY_PATH = lib.mkForce "/run/current-system/sw/share/nix-ld/lib";
 
-        systemd = lib.optionalAttrs (options.systemd ? sleep && options.systemd.sleep ? settings) {
-          sleep.settings.Sleep = {
-            AllowSuspend = "no";
-            AllowHibernation = "no";
-            AllowHybridSleep = "no";
-            AllowSuspendThenHibernate = "no";
-          };
-        };
+        systemd =
+          lib.optionalAttrs (options.systemd ? sleep && options.systemd.sleep ? settings)
+            {
+              sleep.settings.Sleep = {
+                AllowSuspend = "no";
+                AllowHibernation = "no";
+                AllowHybridSleep = "no";
+                AllowSuspendThenHibernate = "no";
+              };
+            };
 
         services.udev.extraRules = ''
           SUBSYSTEM=="usb", ATTRS{idVendor}=="3511", ATTRS{idProduct}=="2f06", DRIVER=="usbhid", ATTR{authorized}="0"

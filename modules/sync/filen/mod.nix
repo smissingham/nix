@@ -62,6 +62,10 @@
             options = {
               local = lib.mkOption { type = lib.types.strMatching "(/|~/).+"; };
               remote = lib.mkOption { type = lib.types.nonEmptyStr; };
+              ignore = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+              };
               syncMode = lib.mkOption {
                 type = lib.types.enum [
                   "localBackup"
@@ -77,9 +81,13 @@
       };
 
       config = lib.mkIf (pairs != [ ]) (
-        (import ../_service.nix { inherit config options lib; } { ${cli} = command; })
+        (import ../service.nix { inherit config options lib; } { ${cli} = command; })
         // {
           environment.systemPackages = [ package ];
+        }
+        // lib.optionalAttrs (options ? systemd) {
+          # After one-time CLI login, sync at boot without an interactive session.
+          users.users.${config.user.username}.linger = true;
         }
       );
     };

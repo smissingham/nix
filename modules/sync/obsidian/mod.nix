@@ -11,7 +11,7 @@
       cli = "obsidian";
       ob = "${pkgsunstable.obsidian-headless}/bin/ob";
       pairs = config.sync.obsidian.paths;
-      service = import ../_service.nix { inherit config options lib; };
+      service = import ../service.nix { inherit config options lib; };
       command =
         action: vaults:
         pkgsunstable.writers.writeNuBin "${cli}-${action}" /* nu */ ''

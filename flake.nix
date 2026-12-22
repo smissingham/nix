@@ -25,6 +25,7 @@ rec {
     mypkgs.url = "github:smissingham/nixpkgs/develop";
     microvm-nix.url = "github:microvm-nix/microvm.nix";
     microvm-nix.inputs.nixpkgs.follows = "nixpkgs";
+    factory-seed.url = "path:./modules/factory/seed";
     nixos-cix-cd8180.url = "github:i-am-logger/nixos-cix-cd8180";
     nixos-cix-cd8180.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -137,7 +138,7 @@ rec {
         imports = [
           inputs.flake-parts.flakeModules.easyOverlay
           (inputs.import-tree ./hosts)
-          (inputs.import-tree ./modules)
+          (inputs.import-tree.filter (lib.hasSuffix "/mod.nix") ./modules)
           (inputs.import-tree ./packages)
           (inputs.import-tree ./packages-pfx)
           (inputs.import-tree ./containers)

@@ -3,13 +3,30 @@
   "update": "disable",
   "formatter": true,
   "permissions": [
-    { "action": "read", "resource": "**/.env*", "effect": "deny" },
-    { "action": "external_directory", "resource": "*", "effect": "ask" }
+    { "action": "*", "resource": "*", "effect": "allow" }
   ],
   "instructions": ["README.md"],
   "plugins": ["@dietrichgebert/ponytail"],
   "mcp": {
     "servers": {
+      "cua": {
+        "type": "remote",
+        "url": "https://cua.coeus.missingham.net/mcp"
+      },
+      "t3": {
+        "type": "remote",
+        "url": "https://t3.coeus.missingham.net/mcp"
+      },
+      "paperclip": {
+        "type": "remote",
+        "protocol": "legacy",
+        "url": "https://paperclip.coeus.missingham.net/mcp/paperclip"
+      },
+      "cloudflare": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.cloudflare.com/mcp"
+      },
       "plaud": {
         "disabled": true,
         "type": "remote",

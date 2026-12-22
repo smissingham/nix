@@ -86,7 +86,8 @@ flake@{ ... }:
 
       # Expose only the bundles; nixpkgs' CLI wrappers launch the store copies.
       nativeApps = pkgs.linkFarm "native-apps" {
-        "Applications/Brave Origin.app" = "${pkgsunstable.brave-origin}/Applications/Brave Origin.app";
+        "Applications/Brave Origin.app" =
+          "${pkgsunstable.brave-origin}/Applications/Brave Origin.app";
         "Applications/Obsidian.app" = "${
           pkgsunstable.obsidian.overrideAttrs { dontFixup = true; }
         }/Applications/Obsidian.app";
@@ -164,11 +165,12 @@ flake@{ ... }:
         ++ lib.optionals cfg.entertainment.enable casks.entertainment;
 
       # Check upstream signatures before Homebrew removes the previous copies.
-      config.system.activationScripts.extraActivation.text = lib.mkIf cfg.productivity.enable ''
-        for app in ${nativeApps}/Applications/*.app; do
-          /usr/bin/codesign --verify --strict "$app" || exit 1
-        done
-      '';
+      config.system.activationScripts.extraActivation.text =
+        lib.mkIf cfg.productivity.enable ''
+          for app in ${nativeApps}/Applications/*.app; do
+            /usr/bin/codesign --verify --strict "$app" || exit 1
+          done
+        '';
 
       config.environment.systemPackages =
         lib.optional cfg.desktop.enable vicinae
